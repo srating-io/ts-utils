@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-syntax */
 import { jest } from '@jest/globals';
-import { Kontororu } from '../../src/Kontororu.js';
+import { Kontororu, type KontororuListener } from '../../src/Kontororu.js';
 
 describe('Kontororu', () => {
   describe('addEventListener()', () => {
@@ -197,6 +197,274 @@ describe('Kontororu', () => {
       k.dispatchEvent(new CustomEvent('data', { detail: { value: 42 } }));
 
       expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ value: 42 });
+    });
+
+    test('ignores a null listener', () => {
+      const k = new Kontororu();
+
+      expect(k.addEventListener('ping', null)).toBe(k);
+      expect(k.removeEventListener('ping', null)).toBe(k);
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+
+    test('tracks and calls an EventListenerObject', () => {
+      const k = new Kontororu();
+      const handler = { handleEvent: jest.fn() };
+
+      k.addEventListener('ping', handler);
+      expect(k.getListeners('ping')).toEqual([handler]);
+
+      k.dispatchEvent(new Event('ping'));
+      expect(handler.handleEvent).toHaveBeenCalledTimes(1);
+
+      k.removeEventListener('ping', handler);
+      k.dispatchEvent(new Event('ping'));
+      expect(handler.handleEvent).toHaveBeenCalledTimes(1);
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+  });
+
+  describe('options: once', () => {
+    test('fires once, then is no longer tracked', () => {
+      const k = new Kontororu();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { once: true });
+      expect(k.getListeners('ping')).toEqual([listener]);
+
+      k.dispatchEvent(new Event('ping'));
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+
+    test('is untracked before the listener runs, as EventTarget does', () => {
+      const k = new Kontororu();
+      let seen: unknown[] | null = null;
+      const listener = () => {
+        seen = k.getListeners('ping');
+      };
+
+      k.addEventListener('ping', listener, { once: true });
+      k.dispatchEvent(new Event('ping'));
+
+      expect(seen).toEqual([]);
+    });
+
+    test('calls a function listener with the target as this', () => {
+      const k = new Kontororu();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { once: true });
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener.mock.contexts[0]).toBe(k);
+    });
+
+    test('calls an EventListenerObject once', () => {
+      const k = new Kontororu();
+      const handler = { handleEvent: jest.fn() };
+
+      k.addEventListener('ping', handler, { once: true });
+      k.dispatchEvent(new Event('ping'));
+      k.dispatchEvent(new Event('ping'));
+
+      expect(handler.handleEvent).toHaveBeenCalledTimes(1);
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+
+    test('removing before dispatch stops it firing', () => {
+      const k = new Kontororu();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { once: true });
+      k.removeEventListener('ping', listener);
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).not.toHaveBeenCalled();
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+
+    test('a repeated registration does not fire twice', () => {
+      const k = new Kontororu();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { once: true });
+      k.addEventListener('ping', listener, { once: true });
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('options: signal', () => {
+    test('abort stops it firing and untracks it', () => {
+      const k = new Kontororu();
+      const controller = new AbortController();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { signal: controller.signal });
+      expect(k.getListeners('ping')).toEqual([listener]);
+
+      controller.abort();
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).not.toHaveBeenCalled();
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+
+    test('an already aborted signal registers nothing', () => {
+      const k = new Kontororu();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { signal: AbortSignal.abort() });
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).not.toHaveBeenCalled();
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+
+    test('an old signal does not drop a newer registration', () => {
+      const k = new Kontororu();
+      const controller = new AbortController();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { signal: controller.signal });
+      k.removeEventListener('ping', listener);
+      k.addEventListener('ping', listener);
+
+      controller.abort();
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(k.getListeners('ping')).toEqual([listener]);
+    });
+
+    test('works alongside once', () => {
+      const k = new Kontororu();
+      const controller = new AbortController();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, { once: true, signal: controller.signal });
+      controller.abort();
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).not.toHaveBeenCalled();
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+  });
+
+  describe('options: capture', () => {
+    test('tracks capture and bubble registrations separately', () => {
+      const k = new Kontororu();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, true);
+      k.addEventListener('ping', listener, { capture: false });
+
+      expect(k.getListeners('ping')).toEqual([listener]);
+
+      k.dispatchEvent(new Event('ping'));
+      expect(listener).toHaveBeenCalledTimes(2);
+
+      k.removeEventListener('ping', listener, { capture: true });
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).toHaveBeenCalledTimes(3);
+      expect(k.getListeners('ping')).toEqual([listener]);
+
+      k.removeEventListener('ping', listener);
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+
+    test('removing without capture leaves a capture registration', () => {
+      const k = new Kontororu();
+      const listener = jest.fn();
+
+      k.addEventListener('ping', listener, true);
+      k.removeEventListener('ping', listener);
+      k.dispatchEvent(new Event('ping'));
+
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(k.getListeners('ping')).toEqual([listener]);
+    });
+
+    test('removeAllEventListeners() clears both phases', () => {
+      const k = new Kontororu();
+      const a = jest.fn();
+      const b = jest.fn();
+
+      k.addEventListener('ping', a, true);
+      k.addEventListener('ping', b);
+      k.removeAllEventListeners();
+      k.dispatchEvent(new Event('ping'));
+
+      expect(a).not.toHaveBeenCalled();
+      expect(b).not.toHaveBeenCalled();
+      expect(k.getListeners('ping')).toEqual([]);
+    });
+  });
+
+  describe('typing', () => {
+    // These assertions are checked by `npm run typecheck`; the runtime calls
+    // only confirm the typed paths still register.
+    type Events = {
+      count: CustomEvent<number>;
+      reset: Event;
+    };
+
+    interface InterfaceEvents {
+      count: CustomEvent<number>;
+    }
+
+    test('an untyped Kontororu accepts any type and listener', () => {
+      const k = new Kontororu();
+
+      k.addEventListener('anything', () => {});
+      k.addEventListener('anything', jest.fn());
+      k.addEventListener('anything', { handleEvent: () => {} });
+      k.addEventListener('anything', (event: Event) => event.type);
+
+      expect(k.getListeners('anything')).toHaveLength(4);
+    });
+
+    test('a typed Kontororu hands each listener its event', () => {
+      const k = new Kontororu<Events>();
+      const counts: number[] = [];
+
+      k.addEventListener('count', (event) => {
+        counts.push(event.detail);
+      }).addEventListener('reset', (event: Event) => event.type);
+
+      // @ts-expect-error detail is a number, not a string
+      k.addEventListener('count', (event: CustomEvent<string>) => event.detail);
+
+      // @ts-expect-error not an event of this map
+      k.addEventListener('cuont', (event: CustomEvent<number>) => event.detail);
+
+      k.dispatchEvent(new CustomEvent('count', { detail: 3 }));
+
+      const listeners: KontororuListener<CustomEvent<number>>[] = k.getListeners('count');
+
+      expect(counts).toEqual([3]);
+      expect(listeners).toHaveLength(2);
+    });
+
+    test('accepts an interface as the event map', () => {
+      const k = new Kontororu<InterfaceEvents>();
+      const listener = (event: CustomEvent<number>) => event.detail;
+
+      k.addEventListener('count', listener);
+      k.removeEventListener('count', listener);
+
+      expect(k.getListeners('count')).toEqual([]);
+    });
+
+    test('is still an EventTarget', () => {
+      const target: EventTarget = new Kontororu<Events>();
+
+      expect(target).toBeInstanceOf(EventTarget);
     });
   });
 });

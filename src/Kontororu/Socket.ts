@@ -38,7 +38,13 @@ type SocketResponseMessage = {
 
 const debug = false;
 
-class Socket extends Kontororu {
+export type SocketEvents = {
+  connection_state: CustomEvent<ConnectionState>;
+  message: CustomEvent<SocketResponseMessage>;
+  refresh: CustomEvent<null>;
+};
+
+class Socket extends Kontororu<SocketEvents> {
   private config?: SocketConfig;
 
   private ws?: WebSocket;
