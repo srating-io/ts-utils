@@ -35,3 +35,5 @@ yarn-error.log*
 
 # benchmarks (machine-specific timings)
 bench/baseline.json
+
+.claude
