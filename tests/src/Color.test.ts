@@ -275,6 +275,62 @@ describe('Color Utilities', () => {
     });
   });
 
+  describe('getLegibleColor()', () => {
+    const contrast = (a: string, b: string) => Color.getContrastRatio(Color.hexToRgb(a), Color.hexToRgb(b));
+
+    test('returns a color that already clears the ratio unchanged', () => {
+      expect(Color.getLegibleColor('#ffffff', '#121212')).toBe('#ffffff');
+      expect(Color.getLegibleColor('#E04E39', '#121212')).toBe('#E04E39');
+    });
+
+    test('tints a navy toward white on a dark background', () => {
+      const legible = Color.getLegibleColor('#0C2340', '#121212');
+      const [r, g, b] = Color.hexToRgb(legible);
+
+      expect(contrast(legible, '#121212')).toBeGreaterThanOrEqual(3);
+      // still reads as blue: tinting keeps the channels in order
+      expect(b).toBeGreaterThan(g);
+      expect(g).toBeGreaterThan(r);
+    });
+
+    test('shades a gold toward black on a light background', () => {
+      const legible = Color.getLegibleColor('#FFC72C', '#efefef');
+
+      expect(contrast(legible, '#efefef')).toBeGreaterThanOrEqual(3);
+      expect(Color.hexToRgb(legible)[0]).toBeLessThan(255);
+    });
+
+    test('moves only as far as the ratio needs', () => {
+      const legible = Color.getLegibleColor('#0C2340', '#121212');
+
+      expect(contrast(legible, '#121212')).toBeLessThan(3.1);
+    });
+
+    test('honors a higher minimum, such as 4.5:1 for text', () => {
+      const legible = Color.getLegibleColor('#0C2340', '#121212', 4.5);
+
+      expect(contrast(legible, '#121212')).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(legible, '#121212')).toBeLessThan(4.6);
+    });
+
+    test('lifts a color darker than its dark background past it', () => {
+      const legible = Color.getLegibleColor('#000000', '#333333');
+
+      expect(contrast(legible, '#333333')).toBeGreaterThanOrEqual(3);
+      expect(Color.hexToRgb(legible)[0]).toBeGreaterThan(0x33);
+    });
+
+    test('falls back to white or black when no tint reaches the ratio', () => {
+      expect(Color.getLegibleColor('#0C2340', '#000000', 25)).toBe('#FFFFFF');
+      expect(Color.getLegibleColor('#FFC72C', '#ffffff', 25)).toBe('#000000');
+    });
+
+    test('rejects an invalid hex', () => {
+      expect(() => Color.getLegibleColor('#zzzzzz', '#121212')).toThrow('Invalid hex color format');
+      expect(() => Color.getLegibleColor('#0C2340', 'nope')).toThrow('Invalid hex color format');
+    });
+  });
+
   describe('getTextColor()', () => {
     test('keeps a colour that already meets the 4.5:1 target', () => {
       expect(Color.getTextColor('#000000', '#ffffff')).toBe('#000000');

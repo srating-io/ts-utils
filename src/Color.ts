@@ -156,6 +156,50 @@ export class Color {
   }
 
   /**
+   * The color, tinted toward white on a dark background or shaded toward black on a light one, just
+   * far enough to reach `minimumRatio` contrast. 3:1 is the WCAG floor for lines and swatches, 4.5:1
+   * for text. A color that already clears it comes back unchanged; one that cannot comes back as
+   * white or black.
+   */
+  public static getLegibleColor(color: string, backgroundColor: string, minimumRatio = 3): string {
+    const rgb = this.hexToRgb(color);
+    const background = this.hexToRgb(backgroundColor);
+
+    if (this.getContrastRatio(rgb, background) >= minimumRatio) {
+      return color;
+    }
+
+    const toWhite = this.getContrastRatio(background, [255, 255, 255]) > this.getContrastRatio(background, [0, 0, 0]);
+    const target = toWhite ? 255 : 0;
+    const mix = (amount: number): [number, number, number] => [
+      Math.round(rgb[0] + (target - rgb[0]) * amount),
+      Math.round(rgb[1] + (target - rgb[1]) * amount),
+      Math.round(rgb[2] + (target - rgb[2]) * amount),
+    ];
+
+    if (this.getContrastRatio(mix(1), background) < minimumRatio) {
+      return this.rgbToHex(target, target, target);
+    }
+
+    // past the background's own lightness, contrast only grows with the mix, so the passing amounts
+    // are one range ending at 1 and a binary search finds the least change that reaches the ratio
+    let low = 0;
+    let high = 1;
+
+    for (let i = 0; i < 12; i++) {
+      const middle = (low + high) / 2;
+
+      if (this.getContrastRatio(mix(middle), background) >= minimumRatio) {
+        high = middle;
+      } else {
+        low = middle;
+      }
+    }
+
+    return this.rgbToHex(...mix(high));
+  }
+
+  /**
    * Take a hex (#fff) and an amount and darken the color, return a hex
    * @param {string} hex
    * @param {number} amount
