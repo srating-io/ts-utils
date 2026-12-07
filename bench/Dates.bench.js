@@ -27,8 +27,8 @@ suite('Dates.parse', () => {
 });
 
 suite('Dates.format', () => {
-  // The local path builds two Intl.DateTimeFormat instances per call for the
-  // timezone tokens; the UTC path short circuits both.
+  // Only a format with a timezone token (T or e) builds an Intl.DateTimeFormat,
+  // which is what the gap between the first two cases measures.
   bench('local, no tz token', () => Dates.format(instance, 'Y-m-d H:i:s'));
   bench('local, with tz token', () => Dates.format(instance, 'Y-m-d H:i:s T'));
   bench('utc', () => Dates.format(instance, 'Y-m-d H:i:s', true));

@@ -193,18 +193,32 @@ export class Dates {
     const minutes = utc ? date.getUTCMinutes() : date.getMinutes();
     const seconds = utc ? date.getUTCSeconds() : date.getSeconds();
 
-    // Dynamically look up current runtime/system timezone strings
-    const tzAbbr = utc
-      ? 'UTC'
-      : new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' })
-        .format(date)
-        .split(', ')
-        .pop() || '';
+    // Building an Intl.DateTimeFormat costs ~100x the rest of format(), so the timezone strings are
+    // only looked up when the format actually asks for T or e, and at most once per call.
+    let tzAbbr: string | undefined;
+    let tzIdentifier: string | undefined;
 
-    const tzIdentifier = utc
-      ? 'UTC'
-      : new Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
-        .resolvedOptions().timeZone || '';
+    const getTzAbbr = (): string => {
+      if (tzAbbr === undefined) {
+        tzAbbr = utc
+          ? 'UTC'
+          : new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' })
+            .format(date)
+            .split(', ')
+            .pop() || '';
+      }
+      return tzAbbr;
+    };
+
+    const getTzIdentifier = (): string => {
+      if (tzIdentifier === undefined) {
+        tzIdentifier = utc
+          ? 'UTC'
+          : new Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
+            .resolvedOptions().timeZone || '';
+      }
+      return tzIdentifier;
+    };
 
     const tokens: Record<string, string> = {
       /// Year
@@ -237,10 +251,6 @@ export class Dates {
       // AM/PM
       A: hours < 12 ? 'AM' : 'PM',
       a: hours < 12 ? 'am' : 'pm',
-
-      // Timezone
-      T: tzAbbr,
-      e: tzIdentifier,
     };
 
     // Replace tokens using regex
@@ -248,6 +258,12 @@ export class Dates {
       if (esc) {
         // literal escaped char like \H or \Y → return the raw letter
         return esc;
+      }
+      if (token === 'T') {
+        return getTzAbbr();
+      }
+      if (token === 'e') {
+        return getTzIdentifier();
       }
       return tokens[token] ?? token;
     });

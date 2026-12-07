@@ -188,6 +188,37 @@ describe('Dates', () => {
 
     const local = getLocal(date);
 
+    describe('timezone lookups', () => {
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      test('builds no Intl formatter when the format has no T or e', () => {
+        const spy = jest.spyOn(Intl, 'DateTimeFormat');
+
+        expect(Dates.format(date, 'Y-m-d H:i:s')).toBe(`${local.year}-${local.month}-${local.day} ${local.hours24}:05:09`);
+        expect(Dates.format(date, '\\T\\e')).toBe('Te');
+        expect(spy).not.toHaveBeenCalled();
+      });
+
+      test('looks the abbreviation up once however many times T appears', () => {
+        const spy = jest.spyOn(Intl, 'DateTimeFormat');
+        const [first, second, third] = Dates.format(date, 'T|T|T').split('|');
+
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(second).toBe(first);
+        expect(third).toBe(first);
+      });
+
+      test('still resolves T and e for local time', () => {
+        const abbreviation = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).format(date).split(', ').pop();
+        const identifier = new Intl.DateTimeFormat('en-US', { timeZoneName: 'long' }).resolvedOptions().timeZone;
+
+        expect(Dates.format(date, 'T')).toBe(abbreviation);
+        expect(Dates.format(date, 'e')).toBe(identifier);
+      });
+    });
+
     test('year formats: Y and y', () => {
       expect(Dates.format(date, 'Y')).toBe('2025');
       expect(Dates.format(date, 'y')).toBe('25');
