@@ -90,8 +90,49 @@ interface ColorPalette {
   brown: BrownScale;
 }
 
+/**
+ * Material 3 color roles, named as in the spec. An `on` role is the text and icon color for the
+ * role it is named after.
+ * https://m3.material.io/styles/color/roles
+ */
+export interface ColorRoles {
+  primary: string;
+  onPrimary: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+  secondary: string;
+  onSecondary: string;
+  secondaryContainer: string;
+  onSecondaryContainer: string;
+  tertiary: string;
+  onTertiary: string;
+  tertiaryContainer: string;
+  onTertiaryContainer: string;
+  error: string;
+  onError: string;
+  errorContainer: string;
+  onErrorContainer: string;
+  surface: string;
+  surfaceDim: string;
+  surfaceBright: string;
+  surfaceContainerLowest: string;
+  surfaceContainerLow: string;
+  surfaceContainer: string;
+  surfaceContainerHigh: string;
+  surfaceContainerHighest: string;
+  onSurface: string;
+  onSurfaceVariant: string;
+  outline: string;
+  outlineVariant: string;
+  inverseSurface: string;
+  inverseOnSurface: string;
+  inversePrimary: string;
+  scrim: string;
+}
+
 interface DarkTheme extends ColorPalette {
   mode: 'dark';
+  color: ColorRoles;
   background: { main: string };
   header: { main: string };
   primary: ColorGroup;
@@ -107,6 +148,7 @@ interface DarkTheme extends ColorPalette {
 
 interface LightTheme extends ColorPalette {
   mode: 'light';
+  color: ColorRoles;
   background: { main: string; light: string };
   header: { main: string };
   primary: ColorGroupWithContrast;
@@ -145,6 +187,7 @@ export class Theme {
   public getDarkTheme(): DarkTheme {
     return {
       mode: 'dark',
+      color: this.getDarkColorRoles(),
       background: {
         main: '#121212',
       },
@@ -226,6 +269,7 @@ export class Theme {
   public getLightTheme(): LightTheme {
     return {
       mode: 'light',
+      color: this.getLightColorRoles(),
       background: {
         main: '#efefef',
         light: '#fff',
@@ -307,6 +351,81 @@ export class Theme {
       orange: this.getOrange(),
       deepOrange: this.getDeepOrange(),
       brown: this.getBrown(),
+    };
+  }
+
+  // both role sets are the Material 3 baseline scheme for the seed #1976d2, the light primary.main
+  private getLightColorRoles(): ColorRoles {
+    return {
+      primary: '#005faf',
+      onPrimary: '#ffffff',
+      primaryContainer: '#d4e3ff',
+      onPrimaryContainer: '#001c3a',
+      secondary: '#545f71',
+      onSecondary: '#ffffff',
+      secondaryContainer: '#d8e3f8',
+      onSecondaryContainer: '#111c2b',
+      tertiary: '#6e5676',
+      onTertiary: '#ffffff',
+      tertiaryContainer: '#f7d8ff',
+      onTertiaryContainer: '#271430',
+      error: '#ba1a1a',
+      onError: '#ffffff',
+      errorContainer: '#ffdad6',
+      onErrorContainer: '#410002',
+      surface: '#faf9fd',
+      surfaceDim: '#dad9dd',
+      surfaceBright: '#faf9fd',
+      surfaceContainerLowest: '#ffffff',
+      surfaceContainerLow: '#f4f3f7',
+      surfaceContainer: '#eeedf1',
+      surfaceContainerHigh: '#e9e8eb',
+      surfaceContainerHighest: '#e3e2e6',
+      onSurface: '#1a1c1e',
+      onSurfaceVariant: '#43474e',
+      outline: '#74777f',
+      outlineVariant: '#c3c6cf',
+      inverseSurface: '#2f3033',
+      inverseOnSurface: '#f1f0f4',
+      inversePrimary: '#a5c8ff',
+      scrim: '#000000',
+    };
+  }
+
+  private getDarkColorRoles(): ColorRoles {
+    return {
+      primary: '#a5c8ff',
+      onPrimary: '#00315f',
+      primaryContainer: '#004786',
+      onPrimaryContainer: '#d4e3ff',
+      secondary: '#bcc7dc',
+      onSecondary: '#273141',
+      secondaryContainer: '#3d4758',
+      onSecondaryContainer: '#d8e3f8',
+      tertiary: '#dabde2',
+      onTertiary: '#3d2846',
+      tertiaryContainer: '#553f5d',
+      onTertiaryContainer: '#f7d8ff',
+      error: '#ffb4ab',
+      onError: '#690005',
+      errorContainer: '#93000a',
+      onErrorContainer: '#ffdad6',
+      surface: '#121316',
+      surfaceDim: '#121316',
+      surfaceBright: '#38393c',
+      surfaceContainerLowest: '#0d0e11',
+      surfaceContainerLow: '#1a1c1e',
+      surfaceContainer: '#1e2023',
+      surfaceContainerHigh: '#292a2d',
+      surfaceContainerHighest: '#343538',
+      onSurface: '#e3e2e6',
+      onSurfaceVariant: '#c3c6cf',
+      outline: '#8d9199',
+      outlineVariant: '#43474e',
+      inverseSurface: '#e3e2e6',
+      inverseOnSurface: '#2f3033',
+      inversePrimary: '#005faf',
+      scrim: '#000000',
     };
   }
 

@@ -34,6 +34,44 @@ interface ZIndexConfig {
   tooltip: number;
 }
 
+interface ShapeConfig {
+  none: number;
+  extraSmall: number;
+  small: number;
+  medium: number;
+  large: number;
+  largeIncreased: number;
+  extraLarge: number;
+  extraLargeIncreased: number;
+  extraExtraLarge: number;
+  full: number;
+}
+
+interface MotionConfig {
+  fastSpatial: string;
+  defaultSpatial: string;
+  slowSpatial: string;
+  fastEffects: string;
+  defaultEffects: string;
+  slowEffects: string;
+}
+
+interface StateOpacityConfig {
+  hover: number;
+  focus: number;
+  pressed: number;
+  dragged: number;
+  disabledContainer: number;
+  disabled: number;
+}
+
+interface BreakpointConfig {
+  medium: number;
+  expanded: number;
+  large: number;
+  extraLarge: number;
+}
+
 interface StyleConfig {
   zIndex: ZIndexConfig;
 }
@@ -70,6 +108,65 @@ export class Style {
       toast: 1400,
       speedDial: 1050,
       tooltip: 1500,
+    };
+  }
+
+  /**
+   * Material 3 corner radii, in px
+   */
+  public static getShape(): ShapeConfig {
+    return {
+      none: 0,
+      extraSmall: 4,
+      small: 8,
+      medium: 12,
+      large: 16,
+      largeIncreased: 20,
+      extraLarge: 28,
+      extraLargeIncreased: 32,
+      extraExtraLarge: 48,
+      full: 9999,
+    };
+  }
+
+  /**
+   * Material 3 standard motion, as the duration and easing of a css transition.
+   * Spatial is for things that move or resize, effects for color and opacity.
+   */
+  public static getMotion(): MotionConfig {
+    return {
+      fastSpatial: '350ms cubic-bezier(0.27, 1.06, 0.18, 1)',
+      defaultSpatial: '500ms cubic-bezier(0.27, 1.06, 0.18, 1)',
+      slowSpatial: '750ms cubic-bezier(0.27, 1.06, 0.18, 1)',
+      fastEffects: '150ms cubic-bezier(0.31, 0.94, 0.34, 1)',
+      defaultEffects: '200ms cubic-bezier(0.34, 0.8, 0.34, 1)',
+      slowEffects: '300ms cubic-bezier(0.34, 0.88, 0.34, 1)',
+    };
+  }
+
+  /**
+   * Material 3 opacities for the layer drawn over a control in each state
+   */
+  public static getStateOpacity(): StateOpacityConfig {
+    return {
+      hover: 0.08,
+      focus: 0.1,
+      pressed: 0.1,
+      dragged: 0.16,
+      disabledContainer: 0.12,
+      disabled: 0.38,
+    };
+  }
+
+  /**
+   * The width in px where each Material 3 breakpoint starts, anything under medium is compact
+   */
+  public static getBreakpoints(): BreakpointConfig {
+    return {
+      medium: 600,
+      expanded: 840,
+      large: 1200,
+      extraLarge: 1600,
     };
   }
 

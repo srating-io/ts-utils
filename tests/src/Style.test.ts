@@ -512,6 +512,33 @@ describe('Style.getShadow', () => {
   });
 });
 
+describe('Material 3 tokens', () => {
+  test('the shape scale only goes up', () => {
+    const radii = Object.values(Style.getShape());
+
+    expect(radii).toEqual([...radii].sort((a, b) => a - b));
+  });
+
+  test('breakpoints only go up', () => {
+    const widths = Object.values(Style.getBreakpoints());
+
+    expect(widths).toEqual([...widths].sort((a, b) => a - b));
+  });
+
+  test('motion is usable as the tail of a transition', () => {
+    for (const motion of Object.values(Style.getMotion())) {
+      expect(motion).toMatch(/^\d+ms cubic-bezier\([^)]+\)$/);
+    }
+  });
+
+  test('state opacities are fractions', () => {
+    for (const opacity of Object.values(Style.getStateOpacity())) {
+      expect(opacity).toBeGreaterThan(0);
+      expect(opacity).toBeLessThan(1);
+    }
+  });
+});
+
 describe('Style on the server', () => {
   const css = { color: 'red', '&:hover': { color: 'blue' } };
 

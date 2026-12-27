@@ -1,4 +1,5 @@
 /* eslint-disable no-restricted-syntax */
+import { Color } from '../../src/Color.js';
 import { Theme } from '../../src/Theme.js';
 
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
@@ -56,6 +57,39 @@ describe('Theme', () => {
   ] as const)('%s theme', (mode, build) => {
     test('reports its own mode', () => {
       expect(build().mode).toBe(mode);
+    });
+
+    test('every color role is a hex', () => {
+      for (const value of Object.values(build().color)) {
+        expect(value).toMatch(HEX);
+      }
+    });
+
+    test('every on role is readable over the role it pairs with', () => {
+      const { color } = build();
+      const pairs: [string, string][] = [
+        [color.onPrimary, color.primary],
+        [color.onPrimaryContainer, color.primaryContainer],
+        [color.onSecondary, color.secondary],
+        [color.onSecondaryContainer, color.secondaryContainer],
+        [color.onTertiary, color.tertiary],
+        [color.onTertiaryContainer, color.tertiaryContainer],
+        [color.onError, color.error],
+        [color.onErrorContainer, color.errorContainer],
+        [color.onSurface, color.surface],
+        [color.onSurface, color.surfaceContainerHighest],
+        [color.onSurfaceVariant, color.surface],
+        [color.onSurfaceVariant, color.surfaceContainerHighest],
+        [color.primary, color.surface],
+        [color.primary, color.surfaceContainerHigh],
+        [color.error, color.surface],
+        [color.inverseOnSurface, color.inverseSurface],
+        [color.inversePrimary, color.inverseSurface],
+      ];
+
+      for (const [text, container] of pairs) {
+        expect(Color.getContrastRatio(Color.hexToRgb(text), Color.hexToRgb(container))).toBeGreaterThanOrEqual(4.5);
+      }
     });
 
     test('exposes every colour palette', () => {

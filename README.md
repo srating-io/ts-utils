@@ -683,6 +683,18 @@ const shadow = Style.getShadow(4);
 
 ```
 
+### `getShape()` / `getMotion()` / `getStateOpacity()` / `getBreakpoints()`
+
+The Material 3 corner radii, transition timings, state layer opacities and layout breakpoints.
+
+```ts
+const cardStyle = {
+  borderRadius: Style.getShape().medium, // 12
+  transition: `background-color ${Style.getMotion().fastEffects}`,
+  [`@media (min-width: ${Style.getBreakpoints().medium}px)`]: { padding: 24 },
+};
+```
+
 
 ## Textor
 
@@ -795,6 +807,15 @@ const headerStyle = {
 ```
 
 
+
+* **Example 2: Material 3 color roles**
+`color` holds the [Material 3 roles](https://m3.material.io/styles/color/roles). Pair each fill with its `on` role.
+```ts
+const { color } = new Theme('light').getTheme();
+
+const buttonStyle = { backgroundColor: color.primary, color: color.onPrimary };
+const cardStyle = { backgroundColor: color.surfaceContainerLow, color: color.onSurface };
+```
 
 ### `getDarkTheme()` / `getLightTheme()`
 
