@@ -299,45 +299,36 @@ export class Style {
   private static touched: Map<string, number> = new Map();
 
   private static hashCSS(css: string | object, debug = false): string {
-    const canonicalize = (obj: object | string | number): object | string | number => {
-      if (typeof obj !== 'object' || obj === null) {
-        // Return primitives as is
-        return obj;
+    // runs on every render of every component, so it writes the key in one pass, with sorted keys so
+    // their order does not matter and quoted strings so 1 and '1' stay apart
+    const serialize = (value: unknown): string => {
+      if (typeof value === 'string') {
+        return `"${value}"`;
       }
 
-      if (Array.isArray(obj)) {
-        // Recursively canonicalize array elements
-        return obj.map(canonicalize);
+      if (typeof value !== 'object' || value === null) {
+        return String(value);
       }
 
-      // 1. Get and sort the keys of the current object level
-      const sortedKeys = Object.keys(obj).sort();
-      const canonical: { [key: string]: unknown } = {};
-
-      // cast object to record
-      const sourceObj = obj as Record<string, string | number>;
-
-      // 2. Build a new object using the sorted keys, and recursively process values
-      for (const key of sortedKeys) {
-        canonical[key] = canonicalize(sourceObj[key]);
+      if (Array.isArray(value)) {
+        return `[${value.map(serialize).join(',')}]`;
       }
 
-      return canonical;
+      const source = value as Record<string, unknown>;
+      const keys = Object.keys(source).sort();
+      let output = '{';
+
+      for (let i = 0; i < keys.length; i++) {
+        const entry = source[keys[i]];
+        if (entry !== undefined) {
+          output += `${keys[i]}:${serialize(entry)};`;
+        }
+      }
+
+      return `${output}}`;
     };
 
-    const normalize = (val: string | object): string => {
-      if (typeof val === 'string') {
-        return val;
-      }
-      if (typeof val === 'object' && val !== null) {
-        const canonicalObject = canonicalize(val);
-        // Step B: Stringify the canonical object without a replacer
-        return JSON.stringify(canonicalObject);
-      }
-      return String(val);
-    };
-
-    const normalizedInput = normalize(css);
+    const normalizedInput = typeof css === 'string' ? css : serialize(css);
 
     if (debug) {
       console.log('normalizedInput', normalizedInput);

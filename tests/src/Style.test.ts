@@ -425,6 +425,15 @@ describe('Style Class CSS Generation', () => {
     expect(classA).toBe(classB);
   });
 
+  it('should hash nested key order alike, and tell apart values that only look alike', () => {
+    const nested = Style.getStyleClassName({ color: 'red', '&:hover': { top: 1, left: 2 } });
+    expect(Style.getStyleClassName({ '&:hover': { left: 2, top: 1 }, color: 'red' })).toBe(nested);
+    expect(Style.getStyleClassName({ color: 'red', margin: undefined })).toBe(Style.getStyleClassName({ color: 'red' }));
+
+    const names = [{ flex: 1 }, { flex: '1' }, { flex: 11 }, { '&:hover': { flex: 1 } }, { flex: null }].map((css) => Style.getStyleClassName(css));
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   test('should handle pseudo-elements in object syntax without adding spaces', () => {
     const dividerStyle = {
       display: 'flex',
