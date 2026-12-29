@@ -18,6 +18,8 @@
 import { IANATimeZone } from './Timezones.js';
 import { Numbers } from './Numbers.js';
 
+const MS_PER_DAY = 86_400_000;
+
 
 export class Dates {
   // constructor() {
@@ -409,6 +411,30 @@ export class Dates {
     d.setMonth(d.getMonth() + 1, 0);
     d.setHours(23, 59, 59, 999);
     return d;
+  }
+
+  /**
+   * A calendar date as a whole number of days since 1970-01-01, for counting the
+   * days between dates without a time zone or DST slipping one.
+   *
+   * Reads the leading `Y-m-d` of a string and ignores any time after it. A Date
+   * counts as its UTC day. NaN when the string does not start with a date.
+   *
+   * @example
+   * Dates.toDayNumber('2026-03-10') - Dates.toDayNumber('2026-03-07'); // 3
+   */
+  public static toDayNumber(date: Date | string): number {
+    // A date-only ISO string is parsed as UTC, whatever the machine's zone.
+    const ms = typeof date === 'string' ? Date.parse(date.slice(0, 10)) : date.getTime();
+
+    return Math.floor(ms / MS_PER_DAY);
+  }
+
+  /**
+   * The `Y-m-d` date for a day number. The inverse of `toDayNumber`.
+   */
+  public static fromDayNumber(day: number): string {
+    return new Date(day * MS_PER_DAY).toISOString().slice(0, 10);
   }
 
   /**

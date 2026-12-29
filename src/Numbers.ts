@@ -36,10 +36,52 @@ const DURATIONS: readonly (readonly [number, string])[] = [
 const BYTE_UNITS: readonly string[] = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
 
 /**
- * Human-readable number formatting: ranks, compact counts, percentages,
- * durations, and file sizes.
+ * Reading numbers out of loose values, and human-readable formatting: ranks,
+ * compact counts, percentages, durations, and file sizes.
  */
 export class Numbers {
+  /**
+   * A number from a value that may be a numeric string, such as a decimal column
+   * a database driver returns as text.
+   *
+   * Anything that is not a finite number yields `fallback`, null by default.
+   * That includes a blank string and a boolean, which `Number()` reads as 0 or 1
+   * and so passes off a missing value as a real one.
+   *
+   * @example
+   * Numbers.parse('12.50'); // 12.5
+   * Numbers.parse('');      // null
+   * Numbers.parse(null, 0); // 0
+   */
+  public static parse(value: unknown): number | null;
+  public static parse(value: unknown, fallback: number): number;
+  public static parse(value: unknown, fallback: number | null = null): number | null {
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    if (typeof value !== 'string' || value.trim() === '') {
+      return fallback;
+    }
+
+    const parsed = Number(value);
+
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  /**
+   * A number padded with leading zeros to at least `width` digits.
+   *
+   * @example
+   * Numbers.pad(7);    // '07'
+   * Numbers.pad(7, 3); // '007'
+   */
+  public static pad(value: number, width: number = 2): string {
+    const digits = String(Math.abs(value)).padStart(width, '0');
+
+    return value < 0 ? `-${digits}` : digits;
+  }
+
   /**
    * The English ordinal suffix for a number: 'st', 'nd', 'rd', or 'th'.
    *

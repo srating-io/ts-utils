@@ -2,6 +2,50 @@
 import { Numbers } from '../../src/Numbers.js';
 
 describe('Numbers', () => {
+  describe('parse()', () => {
+    test('reads numbers and numeric strings', () => {
+      expect(Numbers.parse(12.5)).toBe(12.5);
+      expect(Numbers.parse('12.50')).toBe(12.5);
+      expect(Numbers.parse(' -3 ')).toBe(-3);
+    });
+
+    test('keeps a real zero', () => {
+      expect(Numbers.parse(0)).toBe(0);
+      expect(Numbers.parse('0.00')).toBe(0);
+      expect(Numbers.parse(0, 5)).toBe(0);
+    });
+
+    test('is null for a missing or unreadable value', () => {
+      [null, undefined, '', '   ', 'abc', '12px', NaN, Infinity, 'Infinity', true, false, [5], {}].forEach((value) => {
+        expect(Numbers.parse(value)).toBeNull();
+      });
+    });
+
+    test('uses the fallback instead of null', () => {
+      expect(Numbers.parse(null, 0)).toBe(0);
+      expect(Numbers.parse('abc', -1)).toBe(-1);
+      expect(Numbers.parse('', 0)).toBe(0);
+      expect(Numbers.parse('7', 0)).toBe(7);
+    });
+  });
+
+  describe('pad()', () => {
+    test('pads to two digits by default', () => {
+      expect(Numbers.pad(0)).toBe('00');
+      expect(Numbers.pad(7)).toBe('07');
+      expect(Numbers.pad(12)).toBe('12');
+    });
+
+    test('pads to a given width without truncating', () => {
+      expect(Numbers.pad(7, 3)).toBe('007');
+      expect(Numbers.pad(1234, 2)).toBe('1234');
+    });
+
+    test('keeps the sign ahead of the zeros', () => {
+      expect(Numbers.pad(-7)).toBe('-07');
+    });
+  });
+
   describe('ordinalSuffix()', () => {
     test('handles the 1st/2nd/3rd pattern', () => {
       expect(Numbers.ordinalSuffix(1)).toBe('st');

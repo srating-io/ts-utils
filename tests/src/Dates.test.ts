@@ -1140,6 +1140,40 @@ describe('Dates period helpers', () => {
     });
   });
 
+  describe('toDayNumber() and fromDayNumber()', () => {
+    test('counts from the epoch', () => {
+      expect(Dates.toDayNumber('1970-01-01')).toBe(0);
+      expect(Dates.toDayNumber('1970-01-02')).toBe(1);
+      expect(Dates.toDayNumber('1969-12-31')).toBe(-1);
+    });
+
+    test('counts across leap days and DST changes', () => {
+      expect(Dates.toDayNumber('2024-03-01') - Dates.toDayNumber('2024-02-28')).toBe(2);
+      expect(Dates.toDayNumber('2025-03-01') - Dates.toDayNumber('2025-02-28')).toBe(1);
+      expect(Dates.toDayNumber('2026-03-09') - Dates.toDayNumber('2026-03-07')).toBe(2);
+    });
+
+    test('ignores a time after the date', () => {
+      expect(Dates.toDayNumber('2026-03-07 23:59:59')).toBe(Dates.toDayNumber('2026-03-07'));
+      expect(Dates.toDayNumber('2026-03-07T23:59:59Z')).toBe(Dates.toDayNumber('2026-03-07'));
+    });
+
+    test('reads a Date as its UTC day', () => {
+      expect(Dates.toDayNumber(new Date('2026-03-07T23:59:59Z'))).toBe(Dates.toDayNumber('2026-03-07'));
+    });
+
+    test('is NaN for a string that is not a date', () => {
+      expect(Dates.toDayNumber('')).toBeNaN();
+      expect(Dates.toDayNumber('not a date')).toBeNaN();
+    });
+
+    test('round trips', () => {
+      ['1969-12-31', '2024-02-29', '2026-12-31'].forEach((date) => {
+        expect(Dates.fromDayNumber(Dates.toDayNumber(date))).toBe(date);
+      });
+    });
+  });
+
   describe('getDaysInMonth()', () => {
     test('counts the days in each month length', () => {
       expect(Dates.getDaysInMonth('2026-01-01')).toBe(31);

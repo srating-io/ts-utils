@@ -28,6 +28,13 @@ suite('Numbers (formatting)', () => {
   bench('formatOrdinal()', () => Numbers.formatOrdinal(23));
 });
 
+suite('Numbers (parsing)', () => {
+  bench('parse() number', () => Numbers.parse(12.5));
+  bench('parse() string', () => Numbers.parse('12.50'));
+  bench('parse() null', () => Numbers.parse(null, 0));
+  bench('pad()', () => Numbers.pad(7));
+});
+
 suite('Numbers (formatter cache)', () => {
   // One locale reuses a single cached Intl.NumberFormat.
   bench('format() one locale', () => Numbers.format(1234.5, 2, 'en-US'));

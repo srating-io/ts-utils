@@ -40,6 +40,8 @@ suite('Dates (calendar)', () => {
   bench('isSameDay()', () => Dates.isSameDay(instance, isoDate));
   bench('isBetween()', () => Dates.isBetween(instance, '2026-01-01', '2026-12-31'));
   bench('diff()', () => Dates.diff(instance, isoDate));
+  bench('toDayNumber()', () => Dates.toDayNumber(isoDate));
+  bench('fromDayNumber()', () => Dates.fromDayNumber(20_526));
 
   // A full month grid, the shape a calendar component renders.
   bench('eachDayOfInterval() 6wk', () => Dates.eachDayOfInterval(

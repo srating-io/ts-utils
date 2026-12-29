@@ -12,8 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  */
 
+const RADIANS_PER_DEGREE = Math.PI / 180;
+
 /**
- * Bounding, interpolation, and descriptive statistics.
+ * Bounding, interpolation, probability curves, and descriptive statistics.
  *
  * Every aggregate ignores nothing and validates nothing: pass it clean numbers.
  * Aggregates over an empty list return NaN rather than 0, so an empty data set
@@ -100,6 +102,60 @@ export class Arithmetic {
     }
 
     return (value - min) / (max - min);
+  }
+
+  /**
+   * An angle in degrees, as radians.
+   */
+  public static toRadians(degrees: number): number {
+    return degrees * RADIANS_PER_DEGREE;
+  }
+
+  /**
+   * The logistic curve: log odds in, a probability in 0..1 out.
+   *
+   * @example
+   * Arithmetic.sigmoid(0); // 0.5
+   */
+  public static sigmoid(value: number): number {
+    return 1 / (1 + Math.exp(-value));
+  }
+
+  /**
+   * The log odds of a probability. The inverse of `sigmoid`.
+   *
+   * 0 and 1 are infinitely certain and return -Infinity and Infinity; `clamp`
+   * the probability first when the result has to stay finite.
+   *
+   * @example
+   * Arithmetic.logit(0.5); // 0
+   */
+  public static logit(probability: number): number {
+    return Math.log(probability / (1 - probability));
+  }
+
+  /**
+   * The error function, accurate to about 1.5e-7.
+   */
+  public static erf(value: number): number {
+    // Abramowitz and Stegun, formula 7.1.26.
+    const t = 1 / (1 + 0.3275911 * Math.abs(value));
+    const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-value * value);
+
+    return value >= 0 ? y : -y;
+  }
+
+  /**
+   * The share of a standard normal distribution that falls below `z`, where `z`
+   * counts standard deviations from the mean.
+   *
+   * @example
+   * // The chance of beating an expected margin of 7, when results land with a
+   * // standard deviation of 16.
+   * Arithmetic.normalCdf(7 / 16); // 0.669...
+   */
+  public static normalCdf(z: number): number {
+    return 0.5 * (1 + Arithmetic.erf(z / Math.SQRT2));
   }
 
   /**

@@ -39,4 +39,8 @@ suite('Arithmetic (scalar)', () => {
   bench('lerp()', () => Arithmetic.lerp(0, 100, 0.25));
   bench('round(2)', () => Arithmetic.round(1234.5678, 2));
   bench('mapRange()', () => Arithmetic.mapRange(1500, 1000, 2000, 0, 100));
+  bench('toRadians()', () => Arithmetic.toRadians(41.7));
+  bench('sigmoid()', () => Arithmetic.sigmoid(0.85));
+  bench('logit()', () => Arithmetic.logit(0.7));
+  bench('normalCdf()', () => Arithmetic.normalCdf(0.43));
 });

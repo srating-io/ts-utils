@@ -121,6 +121,30 @@ Arithmetic.mapRange(1500, 1000, 2000, 0, 100); // 50
 Arithmetic.normalize(1500, 1000, 2000);        // 0.5
 ```
 
+### `sigmoid(value)` / `logit(probability)`
+
+The logistic curve and its inverse: log odds to a probability, and back. `logit` is infinite at exactly 0 or 1, so `clamp` first when the result has to stay finite.
+
+```ts
+Arithmetic.sigmoid(0);    // 0.5
+Arithmetic.logit(0.75);   // 1.0986...
+```
+
+### `normalCdf(z)` / `erf(value)`
+
+The share of a standard normal distribution below `z` standard deviations, and the error function behind it. Both are accurate to about 1.5e-7.
+
+```ts
+// The chance of beating an expected margin of 7, with a standard deviation of 16
+Arithmetic.normalCdf(7 / 16); // 0.669...
+```
+
+### `toRadians(degrees)`
+
+```ts
+Arithmetic.toRadians(180); // 3.14159...
+```
+
 ### Descriptive statistics
 
 `sum`, `mean`, `rollingMean`, `median`, `mode`, `variance`, `stdDev`, and `percentile`.
@@ -422,6 +446,15 @@ Dates.getEndOfMonth('2026-02-10');  // 2026-02-28 23:59:59.999
 Dates.getDaysInMonth('2024-02-01'); // 29
 ```
 
+### `toDayNumber(date)` / `fromDayNumber(day)`
+
+A `Y-m-d` date as a whole number of days since 1970-01-01, and back. No time zone is involved, so counting the days between two dates never slips one.
+
+```ts
+Dates.toDayNumber('2026-03-10') - Dates.toDayNumber('2026-03-07'); // 3
+Dates.fromDayNumber(Dates.toDayNumber('2026-03-07') + 1);          // '2026-03-08'
+```
+
 ### `eachDayOfInterval(start, end)`
 
 Every day from `start` to `end` inclusive, as local midnights. Steps by calendar day, so it stays correct across DST boundaries.
@@ -514,7 +547,26 @@ await Tasker.sleep(250);
 
 ## Numbers
 
-Human-readable number formatting.
+Reading numbers out of loose values, and human-readable formatting.
+
+### `parse(value, fallback?)`
+
+A number from a value that may be a numeric string, such as a decimal column a database driver returns as text. Anything else yields the fallback, `null` by default, including the blank strings and booleans that `Number()` reads as 0 or 1.
+
+```ts
+Numbers.parse('12.50'); // 12.5
+Numbers.parse('');      // null
+Numbers.parse(null, 0); // 0
+```
+
+### `pad(value, width?)`
+
+Leading zeros, to two digits by default.
+
+```ts
+Numbers.pad(7);    // '07'
+Numbers.pad(7, 3); // '007'
+```
 
 ### `formatOrdinal(n)` / `ordinalSuffix(n)`
 

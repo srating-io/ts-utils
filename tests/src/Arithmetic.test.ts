@@ -134,6 +134,87 @@ describe('Arithmetic', () => {
     });
   });
 
+  describe('toRadians()', () => {
+    test('converts degrees', () => {
+      expect(Arithmetic.toRadians(0)).toBe(0);
+      expect(Arithmetic.toRadians(180)).toBe(Math.PI);
+      expect(Arithmetic.toRadians(-90)).toBe(-Math.PI / 2);
+    });
+  });
+
+  describe('sigmoid()', () => {
+    test('is even odds at zero', () => {
+      expect(Arithmetic.sigmoid(0)).toBe(0.5);
+    });
+
+    test('is symmetric around zero', () => {
+      expect(Arithmetic.sigmoid(1.7) + Arithmetic.sigmoid(-1.7)).toBeCloseTo(1, 12);
+      expect(Arithmetic.sigmoid(Math.log(3))).toBeCloseTo(0.75, 12);
+    });
+
+    test('saturates instead of overflowing', () => {
+      expect(Arithmetic.sigmoid(1000)).toBe(1);
+      expect(Arithmetic.sigmoid(-1000)).toBe(0);
+      expect(Arithmetic.sigmoid(Infinity)).toBe(1);
+      expect(Arithmetic.sigmoid(-Infinity)).toBe(0);
+    });
+
+    test('is NaN for NaN', () => {
+      expect(Arithmetic.sigmoid(NaN)).toBeNaN();
+    });
+  });
+
+  describe('logit()', () => {
+    test('is zero at even odds', () => {
+      expect(Arithmetic.logit(0.5)).toBe(0);
+    });
+
+    test('is the inverse of sigmoid', () => {
+      [0.01, 0.25, 0.6, 0.99].forEach((probability) => {
+        expect(Arithmetic.sigmoid(Arithmetic.logit(probability))).toBeCloseTo(probability, 12);
+      });
+    });
+
+    test('is infinite at certainty', () => {
+      expect(Arithmetic.logit(0)).toBe(-Infinity);
+      expect(Arithmetic.logit(1)).toBe(Infinity);
+    });
+
+    test('is NaN outside 0..1', () => {
+      expect(Arithmetic.logit(1.5)).toBeNaN();
+      expect(Arithmetic.logit(-0.5)).toBeNaN();
+    });
+  });
+
+  describe('erf()', () => {
+    test('matches known values', () => {
+      expect(Arithmetic.erf(0)).toBeCloseTo(0, 6);
+      expect(Arithmetic.erf(0.5)).toBeCloseTo(0.5204999, 6);
+      expect(Arithmetic.erf(1)).toBeCloseTo(0.8427008, 6);
+      expect(Arithmetic.erf(2)).toBeCloseTo(0.9953223, 6);
+    });
+
+    test('is odd, and flat at the extremes', () => {
+      expect(Arithmetic.erf(-1)).toBe(-Arithmetic.erf(1));
+      expect(Arithmetic.erf(100)).toBe(1);
+      expect(Arithmetic.erf(-100)).toBe(-1);
+    });
+  });
+
+  describe('normalCdf()', () => {
+    test('matches known values', () => {
+      expect(Arithmetic.normalCdf(0)).toBeCloseTo(0.5, 6);
+      expect(Arithmetic.normalCdf(1)).toBeCloseTo(0.8413447, 6);
+      expect(Arithmetic.normalCdf(1.959964)).toBeCloseTo(0.975, 6);
+      expect(Arithmetic.normalCdf(-1.959964)).toBeCloseTo(0.025, 6);
+    });
+
+    test('stays within 0..1', () => {
+      expect(Arithmetic.normalCdf(50)).toBe(1);
+      expect(Arithmetic.normalCdf(-50)).toBe(0);
+    });
+  });
+
   describe('sum()', () => {
     test('totals the values', () => {
       expect(Arithmetic.sum([1, 2, 3, 4])).toBe(10);
