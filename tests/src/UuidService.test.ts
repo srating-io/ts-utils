@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable implicit-arrow-linebreak */
 /* eslint-disable no-restricted-syntax */
 import { jest } from '@jest/globals';

@@ -13,7 +13,6 @@
  */
 
 /* eslint-disable no-restricted-syntax */
-/* eslint-disable no-bitwise */
 
 import { Textor } from './Textor.js';
 

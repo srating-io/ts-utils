@@ -16,7 +16,6 @@
  */
 
 /* eslint-disable no-mixed-operators */
-/* eslint-disable no-bitwise */
 
 
 export class Color {
