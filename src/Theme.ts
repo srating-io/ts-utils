@@ -231,7 +231,7 @@ export class Theme {
         icon: '#808080',
       },
       link: {
-        primary: '#90caf9',
+        primary: '#42a5f5',
       },
       action: {
         active: '#fff',
@@ -394,7 +394,8 @@ export class Theme {
 
   private getDarkColorRoles(): ColorRoles {
     return {
-      primary: '#a5c8ff',
+      // stronger than the scheme's #a5c8ff, which reads as washed out on text and buttons
+      primary: '#42a5f5',
       onPrimary: '#00315f',
       primaryContainer: '#004786',
       onPrimaryContainer: '#d4e3ff',
